@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jupiter Jewellery – Gold Calculator</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f6eed8;font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:900px;margin:auto;padding:12px}h1{font:26px Georgia,serif;color:#e5bd55;text-align:center;margin:8px}
+nav{display:flex;gap:4px;border-bottom:2px solid #e5bd55}button{font:600 15px system-ui;padding:12px;border:1px solid #a8852f;background:#000;color:#e5bd55;border-radius:6px}
+nav button{flex:1;border-radius:8px 8px 0 0}button.on{background:#e5bd55;color:#000}
+label{display:block;margin-top:10px;font-size:14px;color:#d8c48a}input,select{width:100%;padding:12px;font-size:18px;background:#17130a;color:#fff;border:1px solid #6d5823;border-radius:6px}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.k button{padding:8px 0}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+#out{border:2px solid #e5bd55;border-radius:10px;padding:12px;margin-top:10px;align-self:start}
+.r{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #3a2f12}.big{font:700 24px Georgia,serif;color:#e5bd55}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.act button{flex:1}
+.h{border-bottom:1px solid #3a2f12;padding:8px 0;white-space:pre-line;font-size:14px}
+#sp{position:fixed;inset:0;background:#000;display:grid;place-content:center;text-align:center;z-index:9;font:30px Georgia,serif;color:#e5bd55;padding:20px}
+details{margin-top:14px}summary{padding:10px 0;color:#e5bd55}[hidden]{display:none!important}
+@media print{body{background:#fff;color:#000}body>*:not(#pr){display:none!important}#pr{white-space:pre-wrap;font:15px monospace}}
+@media screen{#pr{display:none}}
+</style></head><body>
+<div id="sp">WELCOME TO<br>JUPITER JEWELLERY</div>
+<main><h1>JUPITER JEWELLERY<br><small>Gold Calculator</small></h1>
+<nav><button data-t="0" class="on">Sale</button><button data-t="1">Old Gold Buying</button><button data-t="2">Customer Budget</button></nav>
+<div class="g"><section>
+<label>Customer name<input id="name"></label>
+<label>Dollar rate (USD per ounce)<input id="usd" type="number" inputmode="decimal"></label>
+<div class="k" id="kar"></div>
+<label data-s="02">Our gold rate per gram (change to negotiate)<input id="rate" type="number" inputmode="decimal"></label>
+<label data-s="2">Customer budget (AED)<input id="bud" type="number" inputmode="decimal"></label>
+<label data-s="01">Weight (grams)<input id="w" type="number" inputmode="decimal"></label>
+<label data-s="1">Less per gram (AED)<input id="less" type="number" inputmode="decimal"></label>
+<label data-s="02">Making charge per gram<input id="mg" type="number" inputmode="decimal"></label>
+<label data-s="02">Making charge per piece<input id="mp" type="number" inputmode="decimal"></label>
+<label data-s="02">Number of pieces<input id="pcs" type="number" inputmode="numeric" value="1"></label>
+<label data-s="02">Payment<select id="pay"><option>Cash</option><option>Visa</option><option>Tabby</option></select></label>
+<label data-s="0">Customer offer, final amount (optional)<input id="offer" type="number" inputmode="decimal"></label>
+</section><section id="out"></section></div>
+<div class="act"><button id="save">Save</button><button id="print">Print</button><button id="share">Share</button><button id="clear">New customer</button></div>
+<details><summary>History</summary><input id="find" placeholder="Search name or date"><div id="hist"></div></details>
+<details><summary>Cloud sync settings</summary>
+<label>Database URL<input id="url" placeholder="https://….firebasedatabase.app"></label>
+<label>Secret shop code (20+ letters and numbers, same on all devices)<input id="code"></label>
+<div class="act"><button id="conn">Connect</button></div><p id="st">Not connected. History stays on this device.</p></details>
+</main><div id="pr"></div>
+<script src="calc.js"></script><script>
+const $=i=>document.getElementById(i),n=i=>Math.max(0,+$(i).value||0),f=x=>'AED '+x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){alert('Could not save on this device')}};
+let tab=0,k=22,text='',ready=false,H=get('jj_h',{}),C=get('jj_c',{});
+function calc(){
+ const usd=n('usd'),m=caratRate(usd,k),rate=n('rate')||m,pay=$('pay').value,w=n('w'),mg=n('mg'),mp=n('mp'),p=Math.max(1,Math.floor(n('pcs')));
+ $('kar').innerHTML=[24,22,21,18].map(c=>`<button data-k="${c}" class="${c==k?'on':''}">${c}K<br>${caratRate(usd,c).toFixed(2)}</button>`).join('');
+ $('rate').placeholder=m?'Market '+m.toFixed(2):'';
+ let rows=[],msg='';ready=false;
+ const bill=s=>[['Gold value',f(s.gold)],['Making charge',f(s.making)],['Tax 5%',f(s.tax)],['Payment charge ('+pay+')',f(s.fee)],['TOTAL – '+pay,f(s.total),1]];
+ if(tab==1){const r=m-n('less');if(!usd||!w)msg='Enter dollar rate and weight.';else if(r<=0)msg='Less per gram is higher than the gold rate.';else rows=[[k+'K rate',f(m)],['Less per gram',f(n('less'))],['Buying rate',f(r)],['Weight',w+' g'],['PAY TO CUSTOMER',f(r2(w*r)),1]]}
+ else if(!rate)msg='Enter dollar rate or gold rate.';
+ else if(tab==0){if(!w)msg='Enter weight.';else{const s=sale(w,rate,mg,p,mp,pay);rows=[[k+'K rate / gram',f(rate)],['Weight',w+' g'],...bill(s),['Cash total',f(s.cash)],['Visa total',f(s.visa)],['Tabby total',f(s.tabby)]];
+  if(n('offer')){const x=offerMaking(n('offer'),w,rate,p,mp,pay);rows.push(['Offer '+f(n('offer')),x<0?'Below gold value – cannot give':'Making left '+f(r2(x))+' / gram'])}}}
+ else{const b=n('bud'),s=b&&budget(b,rate,mg,p,mp,pay);if(!b)msg='Enter customer budget.';else if(!s)msg='Budget is not enough for these charges.';else rows=[[k+'K rate / gram',f(rate)],['Budget',f(b)],['MAXIMUM WEIGHT',s.w.toFixed(3)+' g',1],...bill(s),['Balance left',f(r2(b-s.total))]]}
+ $('out').innerHTML=msg||rows.map(a=>`<div class="r ${a[2]?'big':''}"><span>${a[0]}</span><span>${a[1]}</span></div>`).join('');
+ ready=!msg;text=['JUPITER JEWELLERY',['Sale','Old Gold Buying','Customer Budget'][tab],new Date().toLocaleString('en-GB'),'Customer: '+($('name').value||'-'),...rows.map(a=>a[0]+': '+a[1])].join('\n');
+}
+function show(){const q=$('find').value.toLowerCase();$('hist').innerHTML='';Object.entries(H).filter(([i,r])=>!r.del&&r.t.toLowerCase().includes(q)).sort().reverse().forEach(([i,r])=>{const d=document.createElement('div');d.className='h';d.textContent=r.t+'\n';
+ for(const[label,fn]of[['Print',()=>print1(r.t)],['Share',()=>share(r.t)],['Delete',()=>{if(confirm('Delete this record?')){H[i]={t:'',del:1,p:1};put('jj_h',H);show();sync()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.append(b,' ')}$('hist').append(d)})}
+let busy=false;
+async function sync(){if(!C.url||busy)return;busy=true;const u=C.url.replace(/\/+$/,'')+'/shops/'+C.code+'.json';
+ try{const send={};for(const i in H)if(H[i].p)send[i]={t:H[i].t,del:H[i].del||0};
+  if(Object.keys(send).length){const a=await fetch(u,{method:'PATCH',body:JSON.stringify(send)});if(!a.ok)throw 0;for(const i in send)if((H[i].del||0)==send[i].del)delete H[i].p}
+  const g=await fetch(u);if(!g.ok)throw 0;const d=await g.json()||{};for(const i in d)if(!H[i]||d[i].del)H[i]=d[i];put('jj_h',H);show();$('st').textContent='Synced '+new Date().toLocaleTimeString()}
+ catch(e){$('st').textContent='Sync failed. Check internet, URL, code and database rules.'}busy=false}
+const print1=t=>{$('pr').textContent=t;window.print()};
+const share=t=>navigator.share?navigator.share({text:t}).catch(()=>{}):window.open('https://wa.me/?text='+encodeURIComponent(t));
+const need=()=>ready||(alert('Complete the calculation first'),false);
+$('save').onclick=()=>{if(!need())return;calc();H[Date.now()+'_'+Math.random().toString(36).slice(2,7)]={t:text,p:1};put('jj_h',H);show();sync();alert('Saved')};
+$('print').onclick=()=>need()&&print1(text);$('share').onclick=()=>need()&&share(text);
+$('clear').onclick=()=>{['name','rate','w','bud','offer','less','mg','mp'].forEach(i=>$(i).value='');$('pcs').value=1;$('pay').value='Cash';calc()};
+function setTab(t){tab=t;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==t));document.querySelectorAll('[data-s]').forEach(e=>e.hidden=!e.dataset.s.includes(t));calc()}
+document.querySelector('nav').onclick=e=>e.target.dataset.t&&setTab(+e.target.dataset.t);
+$('kar').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;$('rate').value='';calc()}};
+document.querySelector('.g').oninput=e=>{if(e.target.id=='usd')$('rate').value='';put('jj_u',{v:$('usd').value,d:new Date().toDateString()});calc()};$('find').oninput=show;
+$('conn').onclick=()=>{const url=$('url').value.trim(),code=$('code').value.trim();if(!url.startsWith('https://')||!/^[A-Za-z0-9]{20,}$/.test(code))return alert('Enter the https URL and a code of 20+ letters/numbers');C={url,code};put('jj_c',C);for(const i in H)H[i].p=1;sync()};
+const U=get('jj_u',{});$('usd').value=U.d==new Date().toDateString()?U.v:'';$('url').value=C.url||'';$('code').value=C.code||'';
+setTab(0);show();sync();setInterval(sync,30000);addEventListener('online',sync);setTimeout(()=>$('sp').hidden=true,1800);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
