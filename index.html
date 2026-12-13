@@ -17,48 +17,67 @@ label{display:block;margin-top:10px;font-size:14px;color:#222;font-weight:600}in
 .h{border-bottom:1px solid #eadba8;padding:8px 0;white-space:pre-line;font-size:14px}
 #sp{position:fixed;inset:0;background:#fff;display:grid;place-content:center;text-align:center;z-index:9;font:30px Arial,Helvetica,sans-serif;color:#8a6500;padding:20px}
 details{margin-top:14px}summary{padding:10px 0;color:#7a5900}[hidden]{display:none!important}
-@media print{body{background:#fff;color:#000}body>*:not(#pr){display:none!important}#pr{white-space:pre-wrap;font:15px monospace}}
-@media screen{#pr{display:none}}
 #out,#kar,input,.h{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:lining-nums tabular-nums}.r{font-size:18px;color:#000}.r span:last-child{font-weight:700;white-space:nowrap}.r.big span:last-child{font-size:26px}#kar button{font-size:17px}.hd{text-align:center;font-weight:700;padding-bottom:6px;border-bottom:2px solid #c9a23f}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}.two label{min-width:0}#paybtn button{padding:12px 0;font-size:14px}
+#send{width:100%;margin-top:10px;padding:16px;font-size:19px;background:#137333;border-color:#137333;color:#fff}#out{margin-top:10px}h1{font-size:23px}
 </style></head><body>
 <div id="sp">WELCOME TO<br>JUPITER JEWELLERS</div>
-<main><h1>JUPITER JEWELLERS<br><small>Gold Calculator</small></h1>
-<nav><button data-t="0" class="on">Sale</button><button data-t="1">Old Gold Buying</button><button data-t="2">Customer Budget</button></nav>
+<main><h1>JUPITER JEWELLERS</h1>
+<nav><button data-t="0" class="on">Sale</button><button data-t="1">Old Gold</button><button data-t="2">Budget</button></nav>
 <div class="g"><section>
-<label>Customer name<input id="name"></label>
-<label>Dollar rate (USD per ounce)<input id="usd" type="number" inputmode="decimal"></label>
+<label data-s="012">Dollar rate<input id="usd" type="number" inputmode="decimal"></label>
 <div class="k" id="kar"></div>
-<label data-s="02">Our gold rate per gram (change to negotiate)<input id="rate" type="number" inputmode="decimal"></label>
-<label data-s="2">Customer budget (AED)<input id="bud" type="number" inputmode="decimal"></label>
-<label data-s="01">Weight (grams)<input id="w" type="number" inputmode="decimal"></label>
-<label data-s="1">Stone weight to deduct (grams)<input id="st" type="number" inputmode="decimal"></label>
-<label data-s="1">Less per gram (AED)<input id="less" type="number" inputmode="decimal"></label>
-<label data-s="02">Premium per gram (AED, added to selected carat rate)<input id="prem" type="number" inputmode="decimal"></label>
-<label data-s="02">Making charge per gram<input id="mg" type="number" inputmode="decimal"></label>
-<label data-s="02">Making charge per piece<input id="mp" type="number" inputmode="decimal"></label>
-<label data-s="0">Stone carat (CT)<input id="ct" type="number" inputmode="decimal"></label>
-<label data-s="0">Rate per CT (AED)<input id="ctr" type="number" inputmode="decimal"></label>
-<label data-s="02">Quantity (pieces)<input id="pcs" type="number" inputmode="numeric"></label>
-<label data-s="02">Payment<select id="pay"><option>Cash</option><option value="Visa">V.Cash</option><option>Tabby</option><option value="Card">Visa Card</option></select></label>
-<label data-s="0">Customer asking amount (optional)<input id="offer" type="number" inputmode="decimal"></label>
-</section><section id="out"></section></div>
-<div class="act"><button id="save">Save</button><button id="print">Print</button><button id="share">Share</button><button id="clear">New customer</button></div>
-<div class="act"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN (4 digits)" autocomplete="off" style="flex:2;width:auto"><button id="unlock">Unlock / Lock</button></div>
+<label data-s="012">Customer name<input id="name"></label>
+<div class="two">
+<label data-s="01">Weight (g)<input id="w" type="number" inputmode="decimal"></label>
+<label data-s="2">Budget (AED)<input id="bud" type="number" inputmode="decimal"></label>
+<label data-s="1">Stone weight (g)<input id="st" type="number" inputmode="decimal"></label>
+<label data-s="1">Less per gram<input id="less" type="number" inputmode="decimal"></label>
+</div>
+<div data-s="02"><div class="k" id="paybtn"><button data-p="Cash">Cash</button><button data-p="Visa">V.Cash</button><button data-p="Tabby">Tabby</button><button data-p="Card">Visa Card</button></div>
+<select id="pay" hidden><option>Cash</option><option value="Visa">V.Cash</option><option>Tabby</option><option value="Card">Visa Card</option></select>
+<details><summary>More: making, asking amount, rate, CT</summary><div class="two">
+<label data-s="02">Making / gram<input id="mg" type="number" inputmode="decimal"></label>
+<label data-s="02">Making / piece<input id="mp" type="number" inputmode="decimal"></label>
+<label data-s="02">Quantity<input id="pcs" type="number" inputmode="decimal"></label>
+<label data-s="0">Asking amount<input id="offer" type="number" inputmode="decimal"></label>
+<label data-s="02">Gold rate / gram<input id="rate" type="number" inputmode="decimal"></label>
+<label data-s="02">Premium / gram<input id="prem" type="number" inputmode="decimal"></label>
+<label data-s="0">Stone CT<input id="ct" type="number" inputmode="decimal"></label>
+<label data-s="0">Rate per CT<input id="ctr" type="number" inputmode="decimal"></label>
+</div></details></div>
+</section><section><div id="out"></div>
+<button id="send">Send PDF on WhatsApp</button>
+<div class="act"><button id="save">Save</button><button id="clear">New customer</button></div>
+</section></div>
 <details><summary>History</summary><input id="find" placeholder="Search name or date"><div id="hist"></div></details>
-<details><summary>Cloud sync settings</summary>
-<label>Database URL<input id="url" placeholder="https://….firebasedatabase.app"></label>
-<label>Secret shop code (20+ letters and numbers, same on all devices)<input id="code"></label>
-<div class="act"><button id="conn">Connect</button></div><p id="st">Not connected. History stays on this device.</p></details>
-</main><div id="pr"></div>
-<script src="calc.js"></script><script>
+<details><summary>Settings: cloud sync</summary>
+<label>Database URL<input id="url"></label><label>Secret shop code (20+ letters and numbers)<input id="code"></label>
+<div class="act"><button id="conn">Connect</button></div><p id="sync">History stays on this device until connected.</p></details>
+</main>
+<script>
+const PAY={Cash:1,Visa:1.04,Tabby:1.099,Card:1.04},PUR={24:1,22:.92,21:.875,18:.75};
+const r2=n=>Math.round(n*100+1e-7)/100;
+const caratRate=(usd,k,buy)=>r2(usd*13.7628/116.64*(buy&&k==22?.916:PUR[k]));
+// card/Tabby charge is kept inside the making charge, so bill lines add up to the total
+function bill(s,ct,pay){if(pay=='Cash'||pay=='Card')return{making:s.making,tax:s.tax,total:s.total};const making=r2(s.total/1.05-s.gold-ct);return{making,tax:r2(s.total-s.gold-ct-making),total:s.total}}
+function sale(w,rate,mg,pcs,mp,pay,ct=0){const gold=r2(w*rate),making=r2(w*mg+pcs*mp),tax=r2((gold+making+ct)*.05),cash=r2(gold+making+ct+tax),total=r2(cash*PAY[pay]);return{gold,making,tax,cash,fee:r2(total-cash),total,visa:r2(cash*1.04),tabby:r2(cash*1.099)}}
+function budget(b,rate,mg,pcs,mp,pay,ct=0){let m=Math.floor((b/PAY[pay]/1.05-pcs*mp-ct)/(rate+mg)*1000+1e-6);if(!(m>0))return null;while(m>0&&sale(m/1000,rate,mg,pcs,mp,pay,ct).total>b+1e-9)m--;while(m&&sale((m+1)/1000,rate,mg,pcs,mp,pay,ct).total<=b+1e-9)m++;return m?{w:m/1000,...sale(m/1000,rate,mg,pcs,mp,pay,ct)}:null}
+const offerMaking=(offer,w,rate,pcs,mp,pay,ct=0)=>(offer/PAY[pay]/1.05-w*rate-pcs*mp-ct)/w;
+// shop rule: up to 6 g per piece AED 180 (last 150); above 6 g AED 35/g (last 28/g)
+const quote=(w,q)=>w/q<=6?[0,180]:[35,0],last=(w,q)=>w/q<=6?150*q:28*w;
+function autoBudget(b,rate,q,pay){const s=budget(b,rate,35,q,0,pay);if(s&&s.w/q>6)return s;const f=budget(b,rate,0,q,180,pay);return !f?null:f.w/q<=6?f:{w:6*q,...sale(6*q,rate,0,q,180,pay)}}
+if(typeof module!=='undefined')module.exports={autoBudget,quote,last,bill,caratRate,sale,budget,offerMaking};
+</script><script>
 const $=i=>document.getElementById(i),n=i=>Math.max(0,+$(i).value||0),f=x=>'AED '+x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){alert('Could not save on this device')}};
-let tab=0,k=22,text='',ready=false,staff=false,H=get('jj_h',{}),C=get('jj_c',{});
+let tab=0,k=22,text='',ready=false,H=get('jj_h',{}),C=get('jj_c',{});
 let manual=false;
 function fill(){if(manual)return;const w=tab==0?n('w'):0,[g,pc]=w?quote(w,Math.max(1,Math.floor(n('pcs')))):['',''];$('mg').value=g||'';$('mp').value=pc||''}
 const stamp=()=>new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
 function calc(){
  fill();
+ document.querySelectorAll('#paybtn button').forEach(b=>b.classList.toggle('on',b.dataset.p==$('pay').value));
  const usd=n('usd'),buy=tab==1,m=caratRate(usd,k,buy),base=n('rate')||m,rate=base&&r2(base+(buy?0:n('prem'))),pay=$('pay').value,w=n('w'),mg=n('mg'),mp=n('mp'),p=Math.floor(n('pcs'));
  const name={Cash:'Cash',Visa:'V.Cash',Tabby:'Tabby',Card:'Visa Card'}[pay],ct=tab==0?r2(n('ct')*n('ctr')):0,net=Math.round((w-n('st'))*1000)/1000;
  $('kar').innerHTML=[24,22,21,18].map(c=>`<button data-k="${c}" class="${c==k?'on':''}">${c}K<br>${caratRate(usd,c,buy).toFixed(2)}</button>`).join('');
@@ -73,27 +92,37 @@ function calc(){
    deal=`<div class="r big"><span>Asking – ${name}</span><span>${f(o)}</span></div>`+(full<0?'<div class="r"><span>Below gold value – no making charge left</span></div>':`<div class="r"><span>Making per gram</span><span>${f(r2(x))}</span></div><div class="r"><span>Making full (${(full/s.gold*100).toFixed(2)}%)</span><span>${f(full)}</span></div>`+(p?`<div class="r"><span>Making per piece (${p} pcs)</span><span>${f(r2(full/p))}</span></div>`:''));
    }
   if(o&&pay=='Visa')deal=o/1.05<s.gold+ct?'<div class="r"><span>Below gold value – bill not changed</span></div>':'';
-  if(staff){const pl=r2((o?o/PAY[pay]/1.05:s.gold+s.making+ct)-ct-w*Math.max(rate,m)-last(w,q));deal+=`<small class="${pl<0?'bad':'ok'}">${pl<0?'Loss':'Profit'} ${f(Math.abs(pl))} (last making ${f(last(w,q))})</small>`}}}
+  if(r2((o?o/PAY[pay]/1.05:s.gold+s.making+ct)-ct-w*Math.max(rate,m)-last(w,q))<0)deal+='<small class="bad">Loss</small>';}}
  else{const b=n('bud');if(!b)msg='Enter customer budget.';else if(need1)msg=need1;else{const s=auto?autoBudget(b,rate,q,pay):budget(b,rate,mg,p,mp,pay);if(!s)msg='Budget is not enough for these charges.';else rows=[[k+'K rate / gram',f(rate)],['Budget',f(b)],['MAXIMUM WEIGHT',s.w.toFixed(3)+' g',1],...lines(s),['Balance left',f(r2(b-s.total))]]}}
  $('out').innerHTML=`<div class="hd">JUPITER JEWELLERS<br><span id="now">${stamp()}</span></div>`+(msg||rows.map(a=>`<div class="r ${a[2]?'big':''}"><span>${a[0]}</span><span>${a[1]}</span></div>`).join('')+deal);
  ready=!msg;text=['JUPITER JEWELLERS',['Sale','Old Gold Buying','Customer Budget'][tab],stamp(),'Customer: '+($('name').value||'-'),...rows.map(a=>a[0]+': '+a[1])].join('\n');
 }
 function show(){const q=$('find').value.toLowerCase();$('hist').innerHTML='';Object.entries(H).filter(([i,r])=>!r.del&&r.t.toLowerCase().includes(q)).sort().reverse().forEach(([i,r])=>{const d=document.createElement('div');d.className='h';d.textContent=r.t+'\n';
- for(const[label,fn]of[['Print',()=>print1(r.t)],['Share',()=>share(r.t)],['Delete',()=>{if(confirm('Delete this record?')){H[i]={t:'',del:1,p:1};put('jj_h',H);show();sync()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.append(b,' ')}$('hist').append(d)})}
+ for(const[label,fn]of[['Send PDF',()=>sendPdf(r.t)],['Delete',()=>{if(confirm('Delete this record?')){H[i]={t:'',del:1,p:1};put('jj_h',H);show();sync()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.append(b,' ')}$('hist').append(d)})}
 let busy=false;
 async function sync(){if(!C.url||busy)return;busy=true;const u=C.url.replace(/\/+$/,'')+'/shops/'+C.code+'.json';
  try{const send={};for(const i in H)if(H[i].p)send[i]={t:H[i].t,del:H[i].del||0};
   if(Object.keys(send).length){const a=await fetch(u,{method:'PATCH',body:JSON.stringify(send)});if(!a.ok)throw 0;for(const i in send)if((H[i].del||0)==send[i].del)delete H[i].p}
-  const g=await fetch(u);if(!g.ok)throw 0;const d=await g.json()||{};for(const i in d)if(!H[i]||d[i].del)H[i]=d[i];put('jj_h',H);show();$('st').textContent='Synced '+new Date().toLocaleTimeString()}
- catch(e){$('st').textContent='Sync failed. Check internet, URL, code and database rules.'}busy=false}
-const print1=t=>{$('pr').textContent=t;window.print()};
-const share=t=>navigator.share?navigator.share({text:t}).catch(()=>{}):window.open('https://wa.me/?text='+encodeURIComponent(t));
+  const g=await fetch(u);if(!g.ok)throw 0;const d=await g.json()||{};for(const i in d)if(!H[i]||d[i].del)H[i]=d[i];put('jj_h',H);show();$('sync').textContent='Synced '+new Date().toLocaleTimeString()}
+ catch(e){$('sync').textContent='Sync failed. Check internet, URL, code and database rules.'}busy=false}
+function sendPdf(t){
+ const L=t.split('\n'),W=800,H=250+(L.length-3)*66,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=H;
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#8a6500';x.font='bold 46px Arial';x.fillText(L[0],W/2,70);x.fillStyle='#000';x.font='28px Arial';x.fillText(L[1]+'  |  '+L[2],W/2,118);x.fillRect(30,140,W-60,3);
+ L.slice(3).forEach((l,i)=>{const j=l.indexOf(': '),a=l.slice(0,j),b=l.slice(j+2),y=190+i*66,big=/^(TOTAL|PAY|MAXIMUM)/.test(a);x.fillStyle='#000';x.textAlign='left';x.font=(big?'bold ':'')+'30px Arial';x.fillText(a,30,y,380);x.textAlign='right';x.font='bold '+(big?40:30)+'px Arial';x.fillText(b,W-30,y,340);x.fillStyle='#ddd';x.fillRect(30,y+22,W-60,2)});
+ x.fillStyle='#555';x.textAlign='center';x.font='24px Arial';x.fillText('Thank you. Quotation only, not a tax invoice.',W/2,H-28);
+ const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),h=Math.round(420*H/W),cm=`q 420 0 0 ${h} 0 0 cm /I Do Q`;
+ const obj=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n${jpg}\nendstream`,`<</Length ${cm.length}>>stream\n${cm}\nendstream`];
+ let d='%PDF-1.4\n';const at=obj.map((o,i)=>{const p=d.length;d+=`${i+1} 0 obj\n${o}\nendobj\n`;return p});const xr=d.length;
+ d+=`xref\n0 6\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ const file=new File([Uint8Array.from(d,ch=>ch.charCodeAt(0))],'Jupiter_'+Date.now()+'.pdf',{type:'application/pdf'});
+ const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()};
+ if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!='AbortError')down()});else down();
+}
 const need=()=>(calc(),ready)||(alert('Complete the calculation first'),false);
 $('save').onclick=()=>{if(!need())return;calc();H[Date.now()+'_'+Math.random().toString(36).slice(2,7)]={t:text,p:1};put('jj_h',H);show();sync();alert('Saved')};
-$('unlock').onclick=()=>{const v=$('pin').value;$('pin').value='';if(staff){staff=false;return calc()}let P=get('jj_p','');if(!/^\d{4}$/.test(v))return alert('Enter 4 digits');if(!P){put('jj_p',v);P=v;alert('PIN saved')}if(v!==P)return alert('Wrong PIN');staff=true;calc()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&staff){staff=false;calc()}});
-$('print').onclick=()=>need()&&print1(text);$('share').onclick=()=>need()&&share(text);
-$('clear').onclick=()=>{staff=false;manual=false;['name','rate','w','bud','offer','less','mg','mp','ct','ctr','prem','st'].forEach(i=>$(i).value='');$('pcs').value='';$('pay').value='Cash';calc()};
+$('send').onclick=()=>need()&&sendPdf(text);
+$('paybtn').onclick=e=>{if(e.target.dataset.p){$('pay').value=e.target.dataset.p;calc()}};
+$('clear').onclick=()=>{manual=false;['name','rate','w','bud','offer','less','mg','mp','ct','ctr','prem','st'].forEach(i=>$(i).value='');$('pcs').value='';$('pay').value='Cash';calc()};
 function setTab(t){tab=t;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==t));document.querySelectorAll('[data-s]').forEach(e=>e.hidden=!e.dataset.s.includes(t));calc()}
 document.querySelector('nav').onclick=e=>e.target.dataset.t&&setTab(+e.target.dataset.t);
 $('kar').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;$('rate').value='';calc()}};
