@@ -20,29 +20,34 @@ details{margin-top:14px}summary{padding:10px 0;color:#7a5900}[hidden]{display:no
 #out,#kar,input,.h{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:lining-nums tabular-nums}.r{font-size:18px;color:#000}.r span:last-child{font-weight:700;white-space:nowrap}.r.big span:last-child{font-size:26px}#kar button{font-size:17px}.hd{text-align:center;font-weight:700;padding-bottom:6px;border-bottom:2px solid #c9a23f}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}.two label{min-width:0}#paybtn button{padding:12px 0;font-size:14px}
 #send{width:100%;margin-top:10px;padding:16px;font-size:19px;background:#137333;border-color:#137333;color:#fff}#out{margin-top:10px}h1{font-size:23px}
+nav button{padding:12px 4px;font-size:14px}a{color:#7a5900}
+.v{background:#c5221f;color:#fff;font:700 19px Arial;text-align:center;padding:12px;border-radius:8px;margin-top:8px}
 </style></head><body>
 <div id="sp">WELCOME TO<br>JUPITER JEWELLERS</div>
 <main><h1>JUPITER JEWELLERS</h1>
 <nav><button data-t="0" class="on">Sale</button><button data-t="1">Old Gold</button><button data-t="2">Budget</button></nav>
 <div class="g"><section>
+<div class="two">
 <label data-s="012">Dollar rate<input id="usd" type="number" inputmode="decimal"></label>
+<label data-s="02">Extra AED (all CT)<input id="prem" type="number" inputmode="decimal"></label>
+</div>
 <div class="k" id="kar"></div>
 <label data-s="012">Customer name<input id="name"></label>
+<label data-s="012">Item (optional)<input id="item" placeholder="Ring, chain, bangle…"></label>
 <div class="two">
 <label data-s="01">Weight (g)<input id="w" type="number" inputmode="decimal"></label>
 <label data-s="2">Budget (AED)<input id="bud" type="number" inputmode="decimal"></label>
 <label data-s="1">Stone weight (g)<input id="st" type="number" inputmode="decimal"></label>
 <label data-s="1">Less per gram<input id="less" type="number" inputmode="decimal"></label>
+<label data-s="02">✏️ Making / gram<input id="mg" type="number" inputmode="decimal"></label>
+<label data-s="02">✏️ Making / piece<input id="mp" type="number" inputmode="decimal"></label>
+<label data-s="02">Quantity<input id="pcs" type="number" inputmode="decimal"></label>
 </div>
 <div data-s="02"><div class="k" id="paybtn"><button data-p="Cash">Cash</button><button data-p="Visa">V.Cash</button><button data-p="Tabby">Tabby</button><button data-p="Card">Visa Card</button></div>
 <select id="pay" hidden><option>Cash</option><option value="Visa">V.Cash</option><option>Tabby</option><option value="Card">Visa Card</option></select>
-<details><summary>More: making, asking amount, rate, CT</summary><div class="two">
-<label data-s="02">Making / gram<input id="mg" type="number" inputmode="decimal"></label>
-<label data-s="02">Making / piece<input id="mp" type="number" inputmode="decimal"></label>
-<label data-s="02">Quantity<input id="pcs" type="number" inputmode="decimal"></label>
+<details><summary>More: asking amount, gold rate, stone CT</summary><div class="two">
 <label data-s="0">Asking amount<input id="offer" type="number" inputmode="decimal"></label>
 <label data-s="02">Gold rate / gram<input id="rate" type="number" inputmode="decimal"></label>
-<label data-s="02">Premium / gram<input id="prem" type="number" inputmode="decimal"></label>
 <label data-s="0">Stone CT<input id="ct" type="number" inputmode="decimal"></label>
 <label data-s="0">Rate per CT<input id="ctr" type="number" inputmode="decimal"></label>
 </div></details></div>
@@ -60,13 +65,13 @@ const PAY={Cash:1,Visa:1.04,Tabby:1.099,Card:1.04},PUR={24:1,22:.92,21:.875,18:.
 const r2=n=>Math.round(n*100+1e-7)/100;
 const caratRate=(usd,k,buy)=>r2(usd*13.7628/116.64*(buy&&k==22?.916:PUR[k]));
 // card/Tabby charge is kept inside the making charge, so bill lines add up to the total
-function bill(s,ct,pay){if(pay=='Cash'||pay=='Card')return{making:s.making,tax:s.tax,total:s.total};const making=r2(s.total/1.05-s.gold-ct);return{making,tax:r2(s.total-s.gold-ct-making),total:s.total}}
+function bill(s,ct,pay){if(pay!='Visa')return{making:s.making,tax:s.tax,total:s.total};const making=r2(s.total/1.05-s.gold-ct);return{making,tax:r2(s.total-s.gold-ct-making),total:s.total}}
 function sale(w,rate,mg,pcs,mp,pay,ct=0){const gold=r2(w*rate),making=r2(w*mg+pcs*mp),tax=r2((gold+making+ct)*.05),cash=r2(gold+making+ct+tax),total=r2(cash*PAY[pay]);return{gold,making,tax,cash,fee:r2(total-cash),total,visa:r2(cash*1.04),tabby:r2(cash*1.099)}}
 function budget(b,rate,mg,pcs,mp,pay,ct=0){let m=Math.floor((b/PAY[pay]/1.05-pcs*mp-ct)/(rate+mg)*1000+1e-6);if(!(m>0))return null;while(m>0&&sale(m/1000,rate,mg,pcs,mp,pay,ct).total>b+1e-9)m--;while(m&&sale((m+1)/1000,rate,mg,pcs,mp,pay,ct).total<=b+1e-9)m++;return m?{w:m/1000,...sale(m/1000,rate,mg,pcs,mp,pay,ct)}:null}
 const offerMaking=(offer,w,rate,pcs,mp,pay,ct=0)=>(offer/PAY[pay]/1.05-w*rate-pcs*mp-ct)/w;
-// shop rule: up to 6 g per piece AED 180 (last 150); above 6 g AED 35/g (last 28/g)
-const quote=(w,q)=>w/q<=6?[0,180]:[35,0],last=(w,q)=>w/q<=6?150*q:28*w;
-function autoBudget(b,rate,q,pay){const s=budget(b,rate,35,q,0,pay);if(s&&s.w/q>6)return s;const f=budget(b,rate,0,q,180,pay);return !f?null:f.w/q<=6?f:{w:6*q,...sale(6*q,rate,0,q,180,pay)}}
+// shop rule: up to 5 g per piece quote AED 150 (last 75); above 5 g quote AED 35/g (last 20/g)
+const quote=(w,q)=>w/q<=5?[0,150]:[35,0],last=(w,q)=>w/q<=5?75*q:20*w;
+function autoBudget(b,rate,q,pay){const s=budget(b,rate,35,q,0,pay);if(s&&s.w/q>5)return s;const f=budget(b,rate,0,q,150,pay);return !f?null:f.w/q<=5?f:{w:5*q,...sale(5*q,rate,0,q,150,pay)}}
 if(typeof module!=='undefined')module.exports={autoBudget,quote,last,bill,caratRate,sale,budget,offerMaking};
 </script><script>
 const $=i=>document.getElementById(i),n=i=>Math.max(0,+$(i).value||0),f=x=>'AED '+x.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -80,11 +85,11 @@ function calc(){
  document.querySelectorAll('#paybtn button').forEach(b=>b.classList.toggle('on',b.dataset.p==$('pay').value));
  const usd=n('usd'),buy=tab==1,m=caratRate(usd,k,buy),base=n('rate')||m,rate=base&&r2(base+(buy?0:n('prem'))),pay=$('pay').value,w=n('w'),mg=n('mg'),mp=n('mp'),p=Math.floor(n('pcs'));
  const name={Cash:'Cash',Visa:'V.Cash',Tabby:'Tabby',Card:'Visa Card'}[pay],ct=tab==0?r2(n('ct')*n('ctr')):0,net=Math.round((w-n('st'))*1000)/1000;
- $('kar').innerHTML=[24,22,21,18].map(c=>`<button data-k="${c}" class="${c==k?'on':''}">${c}K<br>${caratRate(usd,c,buy).toFixed(2)}</button>`).join('');
+ $('kar').innerHTML=[24,22,21,18].map(c=>`<button data-k="${c}" class="${c==k?'on':''}">${c}K<br>${(usd?caratRate(usd,c,buy)+(buy?0:n('prem')):0).toFixed(2)}</button>`).join('');
  $('rate').placeholder=m?'Market '+m.toFixed(2):'';
- const auto=!manual,q=Math.max(1,p),need1=!auto&&mp>0&&p<1?'Enter quantity (number of pieces).':'';
+ const auto=!manual,q=Math.max(1,p),need1=auto?'':$('mg').value===''&&$('mp').value===''?'Enter making charge.':mp>0&&p<1?'Enter quantity (number of pieces).':'';
  let rows=[],msg='',deal='';ready=false;
- const lines=(s,a)=>{let c=bill(s,ct,pay);const v=tab==0&&pay=='Visa';if(a){const mk=r2(a/1.05-s.gold-ct);if(mk>=0)c={making:mk,tax:r2(a-s.gold-ct-mk),total:a}}return[['Gold value',f(s.gold)],[v?'Making charge':`Making charge (${(c.making/s.gold*100).toFixed(2)}%)`,f(c.making)],...(ct?[['CT '+n('ct')+' × '+n('ctr'),f(ct)]]:[]),['Tax 5%',f(c.tax)],...(pay=='Card'?[['Visa card charge 4%',f(s.fee)]]:[]),['TOTAL – '+name,f(c.total),1]]};
+ const lines=(s,a)=>{let c=bill(s,ct,pay);const v=tab==0&&pay=='Visa';if(a){const mk=r2(a/1.05-s.gold-ct);if(mk>=0)c={making:mk,tax:r2(a-s.gold-ct-mk),total:a}}return[['Gold value',f(s.gold)],[v?`Making (${r2(c.making/(s.w||w)).toFixed(2)}/g, ${(c.making/s.gold*100).toFixed(2)}%)`:`Making charge (${(c.making/s.gold*100).toFixed(2)}%)`,f(c.making)],...(ct?[['CT '+n('ct')+' × '+n('ctr'),f(ct)]]:[]),['Tax 5%',f(c.tax)],...(pay=='Card'?[['Visa card charge 4%',f(s.fee)]]:pay=='Tabby'?[['Tabby charge 9.9%',f(s.fee)]]:[]),['TOTAL – '+name,f(c.total),1]]};
  if(buy){const r=r2(m-n('less'));if(!usd)msg='Enter dollar rate.';else if(!w)msg='Enter weight (gram).';else if(net<=0)msg='Stone weight must be less than gross weight.';else if(r<=0)msg='Less per gram is higher than the gold rate.';else rows=[[k+'K rate',f(m)],['Less per gram',f(n('less'))],['Buying rate',f(r)],['Gross weight',w+' g'],['Stone weight',n('st')+' g'],['Net gold weight',net+' g'],['PAY TO CUSTOMER',f(r2(net*r)),1]]}
  else if(!rate)msg='Enter dollar rate or gold rate.';
  else if(tab==0){if(!w)msg='Enter weight (gram).';else if(need1)msg=need1;else{const [g,pc]=auto?quote(w,q):[mg,mp],s=sale(w,rate,g,auto?q:p,pc,pay,ct);const o=n('offer');rows=pay=='Visa'?lines(s,o):[[k+'K rate / gram',f(rate)],['Weight',w+' g'],...(p?[['Quantity',p+' pcs']]:[]),...lines(s)];
@@ -92,10 +97,11 @@ function calc(){
    deal=`<div class="r big"><span>Asking – ${name}</span><span>${f(o)}</span></div>`+(full<0?'<div class="r"><span>Below gold value – no making charge left</span></div>':`<div class="r"><span>Making per gram</span><span>${f(r2(x))}</span></div><div class="r"><span>Making full (${(full/s.gold*100).toFixed(2)}%)</span><span>${f(full)}</span></div>`+(p?`<div class="r"><span>Making per piece (${p} pcs)</span><span>${f(r2(full/p))}</span></div>`:''));
    }
   if(o&&pay=='Visa')deal=o/1.05<s.gold+ct?'<div class="r"><span>Below gold value – bill not changed</span></div>':'';
-  if(r2((o?o/PAY[pay]/1.05:s.gold+s.making+ct)-ct-w*Math.max(rate,m)-last(w,q))<0)deal+='<small class="bad">Loss</small>';}}
+  const mk=r2((o?o/PAY[pay]/1.05:s.gold+s.making+ct)-ct-w*Math.max(rate,m)),small=w/q<=5,each=r2(mk/q),warn=t=>'<div class="v">⚠️ '+t+'</div>';
+  if(small&&each<75)deal+=warn('DO NOT SELL – below AED 75 per piece');else if(small&&each<85)deal+=warn('WARNING – heavy loss');else if(small?each<100:mk<r2(last(w,q)))deal+='<small class="bad">Loss</small>';else if(o)deal+='<small class="ok">Profit</small>';}}
  else{const b=n('bud');if(!b)msg='Enter customer budget.';else if(need1)msg=need1;else{const s=auto?autoBudget(b,rate,q,pay):budget(b,rate,mg,p,mp,pay);if(!s)msg='Budget is not enough for these charges.';else rows=[[k+'K rate / gram',f(rate)],['Budget',f(b)],['MAXIMUM WEIGHT',s.w.toFixed(3)+' g',1],...lines(s),['Balance left',f(r2(b-s.total))]]}}
  $('out').innerHTML=`<div class="hd">JUPITER JEWELLERS<br><span id="now">${stamp()}</span></div>`+(msg||rows.map(a=>`<div class="r ${a[2]?'big':''}"><span>${a[0]}</span><span>${a[1]}</span></div>`).join('')+deal);
- ready=!msg;text=['JUPITER JEWELLERS',['Sale','Old Gold Buying','Customer Budget'][tab],stamp(),'Customer: '+($('name').value||'-'),...rows.map(a=>a[0]+': '+a[1])].join('\n');
+ ready=!msg;text=['JUPITER JEWELLERS',['Sale','Old Gold Buying','Customer Budget'][tab],stamp(),'Customer: '+($('name').value||'-'),...($('item').value.trim()?['Item: '+$('item').value.trim()]:[]),...rows.map(a=>a[0]+': '+a[1])].join('\n');
 }
 function show(){const q=$('find').value.toLowerCase();$('hist').innerHTML='';Object.entries(H).filter(([i,r])=>!r.del&&r.t.toLowerCase().includes(q)).sort().reverse().forEach(([i,r])=>{const d=document.createElement('div');d.className='h';d.textContent=r.t+'\n';
  for(const[label,fn]of[['Send PDF',()=>sendPdf(r.t)],['Delete',()=>{if(confirm('Delete this record?')){H[i]={t:'',del:1,p:1};put('jj_h',H);show();sync()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.append(b,' ')}$('hist').append(d)})}
@@ -122,13 +128,13 @@ const need=()=>(calc(),ready)||(alert('Complete the calculation first'),false);
 $('save').onclick=()=>{if(!need())return;calc();H[Date.now()+'_'+Math.random().toString(36).slice(2,7)]={t:text,p:1};put('jj_h',H);show();sync();alert('Saved')};
 $('send').onclick=()=>need()&&sendPdf(text);
 $('paybtn').onclick=e=>{if(e.target.dataset.p){$('pay').value=e.target.dataset.p;calc()}};
-$('clear').onclick=()=>{manual=false;['name','rate','w','bud','offer','less','mg','mp','ct','ctr','prem','st'].forEach(i=>$(i).value='');$('pcs').value='';$('pay').value='Cash';calc()};
+$('clear').onclick=()=>{manual=false;['name','rate','w','bud','offer','less','mg','mp','ct','ctr','item','st'].forEach(i=>$(i).value='');$('pcs').value='';$('pay').value='Cash';calc()};
 function setTab(t){tab=t;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==t));document.querySelectorAll('[data-s]').forEach(e=>e.hidden=!e.dataset.s.includes(t));calc()}
 document.querySelector('nav').onclick=e=>e.target.dataset.t&&setTab(+e.target.dataset.t);
 $('kar').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;$('rate').value='';calc()}};
-document.querySelector('.g').oninput=e=>{if(['mg','mp'].includes(e.target.id))manual=!!($('mg').value||$('mp').value);if(e.target.id=='usd')$('rate').value='';put('jj_u',{v:$('usd').value,d:new Date().toDateString()});calc()};$('find').oninput=show;
+document.querySelector('.g').oninput=e=>{const id=e.target.id;if(id=='mg'||id=='mp'){manual=true;$(id=='mg'?'mp':'mg').value='';if(id=='mp'&&!$('pcs').value)$('pcs').value=1}else if(id=='w'&&!$('mg').value&&!$('mp').value)manual=false;if(e.target.id=='usd')$('rate').value='';put('jj_u',{v:$('usd').value,x:$('prem').value,d:new Date().toDateString()});calc()};$('find').oninput=show;
 $('conn').onclick=()=>{const url=$('url').value.trim(),code=$('code').value.trim();if(!url.startsWith('https://')||!/^[A-Za-z0-9]{20,}$/.test(code))return alert('Enter the https URL and a code of 20+ letters/numbers');C={url,code};put('jj_c',C);for(const i in H)H[i].p=1;sync()};
-const U=get('jj_u',{});$('usd').value=U.d==new Date().toDateString()?U.v:'';$('url').value=C.url||'';$('code').value=C.code||'';
+const U=get('jj_u',{});if(U.d==new Date().toDateString()){$('usd').value=U.v||'';$('prem').value=U.x||''}$('url').value=C.url||'';$('code').value=C.code||'';
 setTab(0);show();sync();setInterval(sync,30000);setInterval(()=>$('now').textContent=stamp(),10000);addEventListener('online',sync);setTimeout(()=>$('sp').hidden=true,1800);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
