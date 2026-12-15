@@ -31,6 +31,7 @@ nav button{padding:12px 4px;font-size:14px}a{color:#7a5900}
 <label data-s="012">Dollar rate<input id="usd" type="number" inputmode="decimal"></label>
 <label data-s="02">Extra AED (all CT)<input id="prem" type="number" inputmode="decimal"></label>
 </div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 10px;border:2px solid #e5bd55;border-radius:8px;font-size:15px"><span id="lv">Live gold: loading…</span><button id="lvb" style="padding:8px 18px;font-size:15px" hidden>Use</button></div>
 <div class="k" id="kar"></div>
 <label data-s="012">Customer name<input id="name"></label>
 <label data-s="012">Item (optional)<input id="item" placeholder="Ring, chain, bangle…"></label>
@@ -135,6 +136,12 @@ $('kar').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;$('
 document.querySelector('.g').oninput=e=>{const id=e.target.id;if(id=='mg'||id=='mp'){manual=true;$(id=='mg'?'mp':'mg').value='';if(id=='mp'&&!$('pcs').value)$('pcs').value=1}else if(id=='w'&&!$('mg').value&&!$('mp').value)manual=false;if(e.target.id=='usd')$('rate').value='';put('jj_u',{v:$('usd').value,x:$('prem').value,d:new Date().toDateString()});calc()};$('find').oninput=show;
 $('conn').onclick=()=>{const url=$('url').value.trim(),code=$('code').value.trim();if(!url.startsWith('https://')||!/^[A-Za-z0-9]{20,}$/.test(code))return alert('Enter the https URL and a code of 20+ letters/numbers');C={url,code};put('jj_c',C);for(const i in H)H[i].p=1;sync()};
 const U=get('jj_u',{});if(U.d==new Date().toDateString()){$('usd').value=U.v||'';$('prem').value=U.x||''}$('url').value=C.url||'';$('code').value=C.code||'';
+let LV=get('jj_live',{});
+function liveShow(off){if(!LV.p){$('lv').textContent=off?'Live gold: no internet':'Live gold: loading…';$('lvb').hidden=true;return}
+$('lv').innerHTML='Live gold: <b>$'+LV.p.toFixed(2)+'</b> · '+new Date(LV.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true})+(off?' <small>(offline – last rate)</small>':'');$('lvb').hidden=false}
+async function live(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch('https://api.gold-api.com/price/XAU',{signal:c.signal,cache:'no-store'});clearTimeout(t);if(!r.ok)throw 0;const d=await r.json(),p=+d.price;if(!(p>500))throw 0;LV={p,t:Date.now()};put('jj_live',LV);liveShow(0)}catch(e){liveShow(1)}}
+$('lvb').onclick=()=>{if(!LV.p)return;$('usd').value=LV.p.toFixed(2);$('rate').value='';put('jj_u',{v:$('usd').value,x:$('prem').value,d:new Date().toDateString()});calc()};
+liveShow(!navigator.onLine);live();setInterval(live,30000);addEventListener('online',live);
 setTab(0);show();sync();setInterval(sync,30000);setInterval(()=>$('now').textContent=stamp(),10000);addEventListener('online',sync);setTimeout(()=>$('sp').hidden=true,1800);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
