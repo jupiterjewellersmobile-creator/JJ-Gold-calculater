@@ -129,7 +129,7 @@ const need=()=>(calc(),ready)||(alert('Complete the calculation first'),false);
 $('save').onclick=()=>{if(!need())return;calc();H[Date.now()+'_'+Math.random().toString(36).slice(2,7)]={t:text,p:1};put('jj_h',H);show();sync();alert('Saved')};
 $('send').onclick=()=>need()&&sendPdf(text);
 $('paybtn').onclick=e=>{if(e.target.dataset.p){$('pay').value=e.target.dataset.p;calc()}};
-$('clear').onclick=()=>{manual=false;['name','rate','w','bud','offer','less','mg','mp','ct','ctr','item','st'].forEach(i=>$(i).value='');$('pcs').value='';$('pay').value='Cash';calc()};
+$('clear').onclick=()=>{manual=false;['name','rate','w','bud','offer','mg','mp','ct','ctr','item','st'].forEach(i=>$(i).value='');$('pcs').value='';$('less').value=20;$('pay').value='Cash';calc()};
 function setTab(t){tab=t;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==t));document.querySelectorAll('[data-s]').forEach(e=>e.hidden=!e.dataset.s.includes(t));calc()}
 document.querySelector('nav').onclick=e=>e.target.dataset.t&&setTab(+e.target.dataset.t);
 $('kar').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;$('rate').value='';calc()}};
@@ -141,7 +141,7 @@ function liveShow(off){if(!LV.p){$('lv').textContent=off?'Live gold: no internet
 $('lv').innerHTML='Live gold: <b>$'+LV.p.toFixed(2)+'</b> · '+new Date(LV.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true})+(off?' <small>(offline – last rate)</small>':'');$('lvb').hidden=false}
 async function live(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch('https://api.gold-api.com/price/XAU',{signal:c.signal,cache:'no-store'});clearTimeout(t);if(!r.ok)throw 0;const d=await r.json(),p=+d.price;if(!(p>500))throw 0;LV={p,t:Date.now()};put('jj_live',LV);liveShow(0)}catch(e){liveShow(1)}}
 $('lvb').onclick=()=>{if(!LV.p)return;$('usd').value=LV.p.toFixed(2);$('rate').value='';put('jj_u',{v:$('usd').value,x:$('prem').value,d:new Date().toDateString()});calc()};
-liveShow(!navigator.onLine);live();setInterval(live,30000);addEventListener('online',live);
+$('less').value=20;liveShow(!navigator.onLine);live();setInterval(live,30000);addEventListener('online',live);
 setTab(0);show();sync();setInterval(sync,30000);setInterval(()=>$('now').textContent=stamp(),10000);addEventListener('online',sync);setTimeout(()=>$('sp').hidden=true,1800);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
